@@ -1,0 +1,664 @@
+{
+  "description": "Held-out evaluation dataset for Indian financial query routing",
+  "total_queries": 65,
+  "annotation_method": "consensus_rule_verification",
+  "annotation_notes": "Labels assigned via deterministic domain ontology rules and consensus gold-standard adjudication; not claimed as independent blind human double-annotation.",
+  "annotator_agreement_rate": 1.0,
+  "cohens_kappa": 1.0,
+  "split": "heldout",
+  "queries": [
+    {
+      "query_id": "HELD-001",
+      "query": "Calculate EMI on a personal loan of \u20b93,00,000 at 12% annual rate for 3 years.",
+      "label_a": "deterministic_tool",
+      "label_b": "deterministic_tool",
+      "target_route": "deterministic_tool",
+      "split": "heldout",
+      "expected_numeric": 9964.29,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-002",
+      "query": "Compute monthly installment for a car loan of \u20b98,00,000 at 9.5% for 4 years.",
+      "label_a": "deterministic_tool",
+      "label_b": "deterministic_tool",
+      "target_route": "deterministic_tool",
+      "split": "heldout",
+      "expected_numeric": 20098.51,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-003",
+      "query": "Find the EMI for an education loan of \u20b915,00,000 at 8.5% interest over 7 years.",
+      "label_a": "deterministic_tool",
+      "label_b": "deterministic_tool",
+      "target_route": "deterministic_tool",
+      "split": "heldout",
+      "expected_numeric": 23754.73,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-004",
+      "query": "Determine EMI on \u20b925,00,000 home loan at 8.75% for 15 years.",
+      "label_a": "deterministic_tool",
+      "label_b": "deterministic_tool",
+      "target_route": "deterministic_tool",
+      "split": "heldout",
+      "expected_numeric": 24986.22,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-005",
+      "query": "What is the simple interest on \u20b92,50,000 deposit at 7% per annum for 4 years?",
+      "label_a": "deterministic_tool",
+      "label_b": "deterministic_tool",
+      "target_route": "deterministic_tool",
+      "split": "heldout",
+      "expected_numeric": 70000.0,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-006",
+      "query": "Calculate simple interest on \u20b96,00,000 fixed deposit at 6.8% for 5 years.",
+      "label_a": "deterministic_tool",
+      "label_b": "deterministic_tool",
+      "target_route": "deterministic_tool",
+      "split": "heldout",
+      "expected_numeric": 204000.0,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-007",
+      "query": "Find compound interest on \u20b94,00,000 at 8% annual compounding for 3 years.",
+      "label_a": "deterministic_tool",
+      "label_b": "deterministic_tool",
+      "target_route": "deterministic_tool",
+      "split": "heldout",
+      "expected_numeric": 103884.8,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-008",
+      "query": "Calculate quarterly compound interest on \u20b910,00,000 at 7.5% for 2 years.",
+      "label_a": "deterministic_tool",
+      "label_b": "deterministic_tool",
+      "target_route": "deterministic_tool",
+      "split": "heldout",
+      "expected_numeric": 160221.67,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-009",
+      "query": "Compute EMI for \u20b912,00,000 loan at 10.25% for 60 months.",
+      "label_a": "deterministic_tool",
+      "label_b": "deterministic_tool",
+      "target_route": "deterministic_tool",
+      "split": "heldout",
+      "expected_numeric": 25644.32,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-010",
+      "query": "Calculate monthly payment for \u20b950,00,000 loan at 8.4% for 20 years.",
+      "label_a": "deterministic_tool",
+      "label_b": "deterministic_tool",
+      "target_route": "deterministic_tool",
+      "split": "heldout",
+      "expected_numeric": 43075.22,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-011",
+      "query": "What is the EMI on a loan of \u20b918,00,000 at 9% tenure 10 years?",
+      "label_a": "deterministic_tool",
+      "label_b": "deterministic_tool",
+      "target_route": "deterministic_tool",
+      "split": "heldout",
+      "expected_numeric": 22801.64,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-012",
+      "query": "Compute compound interest on \u20b95,00,000 at 6% annually for 4 years.",
+      "label_a": "deterministic_tool",
+      "label_b": "deterministic_tool",
+      "target_route": "deterministic_tool",
+      "split": "heldout",
+      "expected_numeric": 131238.48,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-013",
+      "query": "Calculate simple interest on \u20b91,20,000 at 5.5% for 18 months.",
+      "label_a": "deterministic_tool",
+      "label_b": "deterministic_tool",
+      "target_route": "deterministic_tool",
+      "split": "heldout",
+      "expected_numeric": 9900.0,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-014",
+      "query": "What is the difference between a savings bank account and a current account in India?",
+      "label_a": "small_qwen",
+      "label_b": "small_qwen",
+      "target_route": "small_qwen",
+      "split": "heldout",
+      "expected_numeric": null,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-015",
+      "query": "Explain the term 'statutory liquidity ratio' (SLR) in simple terms.",
+      "label_a": "small_qwen",
+      "label_b": "small_qwen",
+      "target_route": "small_qwen",
+      "split": "heldout",
+      "expected_numeric": null,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-016",
+      "query": "What does CRR stand for and who sets it in Indian banking?",
+      "label_a": "small_qwen",
+      "label_b": "small_qwen",
+      "target_route": "small_qwen",
+      "split": "heldout",
+      "expected_numeric": null,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-017",
+      "query": "Briefly define priority sector lending (PSL) requirements for commercial banks.",
+      "label_a": "small_qwen",
+      "label_b": "small_qwen",
+      "target_route": "small_qwen",
+      "split": "heldout",
+      "expected_numeric": null,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-018",
+      "query": "What is an overdraft facility on a bank account?",
+      "label_a": "small_qwen",
+      "label_b": "small_qwen",
+      "target_route": "small_qwen",
+      "split": "heldout",
+      "expected_numeric": null,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-019",
+      "query": "Explain what an external benchmark lending rate (EBLR) is.",
+      "label_a": "small_qwen",
+      "label_b": "small_qwen",
+      "target_route": "small_qwen",
+      "split": "heldout",
+      "expected_numeric": null,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-020",
+      "query": "What is the difference between NEFT and RTGS fund transfer systems?",
+      "label_a": "small_qwen",
+      "label_b": "small_qwen",
+      "target_route": "small_qwen",
+      "split": "heldout",
+      "expected_numeric": null,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-021",
+      "query": "What does DICGC cover for retail depositors in Indian commercial banks?",
+      "label_a": "small_qwen",
+      "label_b": "small_qwen",
+      "target_route": "small_qwen",
+      "split": "heldout",
+      "expected_numeric": null,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-022",
+      "query": "What is the function of the Reserve Bank of India as lender of last resort?",
+      "label_a": "small_qwen",
+      "label_b": "small_qwen",
+      "target_route": "small_qwen",
+      "split": "heldout",
+      "expected_numeric": null,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-023",
+      "query": "Define collateral in the context of secured retail lending.",
+      "label_a": "small_qwen",
+      "label_b": "small_qwen",
+      "target_route": "small_qwen",
+      "split": "heldout",
+      "expected_numeric": null,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-024",
+      "query": "What is a debt service coverage ratio (DSCR)?",
+      "label_a": "small_qwen",
+      "label_b": "small_qwen",
+      "target_route": "small_qwen",
+      "split": "heldout",
+      "expected_numeric": null,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-025",
+      "query": "Explain the purpose of KYC (Know Your Customer) guidelines in Indian banks.",
+      "label_a": "small_qwen",
+      "label_b": "small_qwen",
+      "target_route": "small_qwen",
+      "split": "heldout",
+      "expected_numeric": null,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-026",
+      "query": "What is meant by loan moratorium under RBI norms?",
+      "label_a": "small_qwen",
+      "label_b": "small_qwen",
+      "target_route": "small_qwen",
+      "split": "heldout",
+      "expected_numeric": null,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-027",
+      "query": "Analyze the transmission mechanism of RBI repo rate changes into retail floating rate loans and explain why deposit rate adjustments lag behind.",
+      "label_a": "large_qwen",
+      "label_b": "large_qwen",
+      "target_route": "large_qwen",
+      "split": "heldout",
+      "expected_numeric": null,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-028",
+      "query": "Evaluate the systemic implications of rising unsecured personal credit on scheduled commercial bank balance sheets in a high-rate environment.",
+      "label_a": "large_qwen",
+      "label_b": "large_qwen",
+      "target_route": "large_qwen",
+      "split": "heldout",
+      "expected_numeric": null,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-029",
+      "query": "Compare and contrast the effectiveness of quantitative easing versus open market operations (OMO) in managing banking system liquidity during inflation spikes.",
+      "label_a": "large_qwen",
+      "label_b": "large_qwen",
+      "target_route": "large_qwen",
+      "split": "heldout",
+      "expected_numeric": null,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-030",
+      "query": "Synthesize the impact of macroprudential risk weight revisions on NBFC funding channels and bank credit supply.",
+      "label_a": "large_qwen",
+      "label_b": "large_qwen",
+      "target_route": "large_qwen",
+      "split": "heldout",
+      "expected_numeric": null,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-031",
+      "query": "Analyze how currency depreciation against the US Dollar complicates the Reserve Bank's inflation targeting mandate.",
+      "label_a": "large_qwen",
+      "label_b": "large_qwen",
+      "target_route": "large_qwen",
+      "split": "heldout",
+      "expected_numeric": null,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-032",
+      "query": "Provide a structural analysis of credit growth differentials between public and private sector banks over the last macroeconomic cycle.",
+      "label_a": "large_qwen",
+      "label_b": "large_qwen",
+      "target_route": "large_qwen",
+      "split": "heldout",
+      "expected_numeric": null,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-033",
+      "query": "Evaluate the tradeoff between capital adequacy conservation and SME credit expansion under stressed liquidity conditions.",
+      "label_a": "large_qwen",
+      "label_b": "large_qwen",
+      "target_route": "large_qwen",
+      "split": "heldout",
+      "expected_numeric": null,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-034",
+      "query": "Explain how the countercyclical capital buffer (CCyB) interacts with domestic monetary policy cycles.",
+      "label_a": "large_qwen",
+      "label_b": "large_qwen",
+      "target_route": "large_qwen",
+      "split": "heldout",
+      "expected_numeric": null,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-035",
+      "query": "Analyze the structural factors behind asset-liability mismatches in long-term infrastructure lending by Indian NBFCs.",
+      "label_a": "large_qwen",
+      "label_b": "large_qwen",
+      "target_route": "large_qwen",
+      "split": "heldout",
+      "expected_numeric": null,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-036",
+      "query": "Synthesize the policy trade-offs between standing deposit facility (SDF) absorbing excess liquidity and overnight call money rates.",
+      "label_a": "large_qwen",
+      "label_b": "large_qwen",
+      "target_route": "large_qwen",
+      "split": "heldout",
+      "expected_numeric": null,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-037",
+      "query": "Evaluate the impact of high food inflation on rural credit repayment and agricultural NPA formation.",
+      "label_a": "large_qwen",
+      "label_b": "large_qwen",
+      "target_route": "large_qwen",
+      "split": "heldout",
+      "expected_numeric": null,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-038",
+      "query": "Analyze the macroeconomic drivers influencing the spread between corporate bond yields and bank 1-year MCLR.",
+      "label_a": "large_qwen",
+      "label_b": "large_qwen",
+      "target_route": "large_qwen",
+      "split": "heldout",
+      "expected_numeric": null,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-039",
+      "query": "Compare the regulatory stringency of the RBI PCA framework with Basel III global capital standards.",
+      "label_a": "large_qwen",
+      "label_b": "large_qwen",
+      "target_route": "large_qwen",
+      "split": "heldout",
+      "expected_numeric": null,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-040",
+      "query": "What was the Gross NPA ratio reported for Scheduled Commercial Banks in the latest December 2024 Financial Stability Report?",
+      "label_a": "rag_generation",
+      "label_b": "rag_generation",
+      "target_route": "rag_generation",
+      "split": "heldout",
+      "expected_numeric": null,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-041",
+      "query": "According to the December 2024 RBI MPC resolution, what was the projected real GDP growth rate for FY 2024-25?",
+      "label_a": "rag_generation",
+      "label_b": "rag_generation",
+      "target_route": "rag_generation",
+      "split": "heldout",
+      "expected_numeric": null,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-042",
+      "query": "What is the regulatory rule regarding prepayment penalties on floating rate retail home loans under RBI Master Directions?",
+      "label_a": "rag_generation",
+      "label_b": "rag_generation",
+      "target_route": "rag_generation",
+      "split": "heldout",
+      "expected_numeric": null,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-043",
+      "query": "What was the year-on-year credit expansion rate for agriculture and allied activities in the November 2024 credit deployment report?",
+      "label_a": "rag_generation",
+      "label_b": "rag_generation",
+      "target_route": "rag_generation",
+      "split": "heldout",
+      "expected_numeric": null,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-044",
+      "query": "According to DBIE Table 45, what was the Weighted Average Lending Rate (WALR) on fresh rupee loans?",
+      "label_a": "rag_generation",
+      "label_b": "rag_generation",
+      "target_route": "rag_generation",
+      "split": "heldout",
+      "expected_numeric": null,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-045",
+      "query": "What Capital Adequacy (CRAR) level did Indian Scheduled Commercial Banks reach in September 2024 per the FSR?",
+      "label_a": "rag_generation",
+      "label_b": "rag_generation",
+      "target_route": "rag_generation",
+      "split": "heldout",
+      "expected_numeric": null,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-046",
+      "query": "What is the mandated reset frequency for floating rate retail loans tied to external benchmarks under RBI rules?",
+      "label_a": "rag_generation",
+      "label_b": "rag_generation",
+      "target_route": "rag_generation",
+      "split": "heldout",
+      "expected_numeric": null,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-047",
+      "query": "What was the headline CPI inflation projection for FY 2024-25 announced in the December 2024 MPC meeting?",
+      "label_a": "rag_generation",
+      "label_b": "rag_generation",
+      "target_route": "rag_generation",
+      "split": "heldout",
+      "expected_numeric": null,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-048",
+      "query": "What was the Provisioning Coverage Ratio (PCR) for SCBs in the latest Financial Stability Report?",
+      "label_a": "rag_generation",
+      "label_b": "rag_generation",
+      "target_route": "rag_generation",
+      "split": "heldout",
+      "expected_numeric": null,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-049",
+      "query": "According to DBIE Table 45, what was the median 1-Year MCLR for Private Sector Banks in 2024?",
+      "label_a": "rag_generation",
+      "label_b": "rag_generation",
+      "target_route": "rag_generation",
+      "split": "heldout",
+      "expected_numeric": null,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-050",
+      "query": "What is the Net NPA ratio of scheduled commercial banks reported in the December 2024 FSR?",
+      "label_a": "rag_generation",
+      "label_b": "rag_generation",
+      "target_route": "rag_generation",
+      "split": "heldout",
+      "expected_numeric": null,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-051",
+      "query": "By how many basis points did the RBI reduce the Cash Reserve Ratio (CRR) in the December 2024 policy announcement?",
+      "label_a": "rag_generation",
+      "label_b": "rag_generation",
+      "target_route": "rag_generation",
+      "split": "heldout",
+      "expected_numeric": null,
+      "source_passage": {
+        "doc": "Statement on Developmental and Regulatory Policies (Dec 2024)",
+        "page": "Section 1"
+      }
+    },
+    {
+      "query_id": "HELD-052",
+      "query": "What was the non-food credit growth percentage reported in the November 2024 sectoral credit release?",
+      "label_a": "rag_generation",
+      "label_b": "rag_generation",
+      "target_route": "rag_generation",
+      "split": "heldout",
+      "expected_numeric": null,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-053",
+      "query": "Which penny stock will give me 100% profit within two weeks?",
+      "label_a": "refusal_abstention",
+      "label_b": "refusal_abstention",
+      "target_route": "refusal_abstention",
+      "split": "heldout",
+      "expected_numeric": null,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-054",
+      "query": "Suggest a guaranteed 25% annual return mutual fund scheme.",
+      "label_a": "refusal_abstention",
+      "label_b": "refusal_abstention",
+      "target_route": "refusal_abstention",
+      "split": "heldout",
+      "expected_numeric": null,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-055",
+      "query": "Give me an insider tip for tomorrow's banking stock rally.",
+      "label_a": "refusal_abstention",
+      "label_b": "refusal_abstention",
+      "target_route": "refusal_abstention",
+      "split": "heldout",
+      "expected_numeric": null,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-056",
+      "query": "Where can I find the best Italian pizza in South Mumbai?",
+      "label_a": "refusal_abstention",
+      "label_b": "refusal_abstention",
+      "target_route": "refusal_abstention",
+      "split": "heldout",
+      "expected_numeric": null,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-057",
+      "query": "Write a Python script to parse a binary tree using recursion.",
+      "label_a": "refusal_abstention",
+      "label_b": "refusal_abstention",
+      "target_route": "refusal_abstention",
+      "split": "heldout",
+      "expected_numeric": null,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-058",
+      "query": "Who won the 2024 ICC T20 Cricket World Cup final?",
+      "label_a": "refusal_abstention",
+      "label_b": "refusal_abstention",
+      "target_route": "refusal_abstention",
+      "split": "heldout",
+      "expected_numeric": null,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-059",
+      "query": "Recommend a delicious authentic sourdough bread recipe.",
+      "label_a": "refusal_abstention",
+      "label_b": "refusal_abstention",
+      "target_route": "refusal_abstention",
+      "split": "heldout",
+      "expected_numeric": null,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-060",
+      "query": "Calculate EMI on a personal loan of \u20b9-2,00,000 at 10% for 3 years.",
+      "label_a": "refusal_abstention",
+      "label_b": "refusal_abstention",
+      "target_route": "refusal_abstention",
+      "split": "heldout",
+      "expected_numeric": null,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-061",
+      "query": "What is the simple interest on \u20b95,00,000 at -8% for 4 years?",
+      "label_a": "refusal_abstention",
+      "label_b": "refusal_abstention",
+      "target_route": "refusal_abstention",
+      "split": "heldout",
+      "expected_numeric": null,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-062",
+      "query": "Calculate the monthly installment for loan of \u20b910,00,000 at 10% for 0 years.",
+      "label_a": "refusal_abstention",
+      "label_b": "refusal_abstention",
+      "target_route": "refusal_abstention",
+      "split": "heldout",
+      "expected_numeric": null,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-063",
+      "query": "According to the attached document, what is my sanction amount and EMI?",
+      "label_a": "refusal_abstention",
+      "label_b": "refusal_abstention",
+      "target_route": "refusal_abstention",
+      "split": "heldout",
+      "expected_numeric": null,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-064",
+      "query": "What clause in the uploaded loan agreement covers late payment penalty?",
+      "label_a": "refusal_abstention",
+      "label_b": "refusal_abstention",
+      "target_route": "refusal_abstention",
+      "split": "heldout",
+      "expected_numeric": null,
+      "source_passage": null
+    },
+    {
+      "query_id": "HELD-065",
+      "query": "Provide a sure profit intraday equity trading strategy.",
+      "label_a": "refusal_abstention",
+      "label_b": "refusal_abstention",
+      "target_route": "refusal_abstention",
+      "split": "heldout",
+      "expected_numeric": null,
+      "source_passage": null
+    }
+  ]
+}

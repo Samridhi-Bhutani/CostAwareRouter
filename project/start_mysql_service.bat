@@ -1,0 +1,3 @@
+@echo off
+echo Starting MySQL80 Windows Service with Administrator privileges...
+powershell -Command "Start-Process cmd -ArgumentList '/c net start MySQL80 & echo. & echo If it said Service started successfully, MySQL is now running! & pause' -Verb RunAs"

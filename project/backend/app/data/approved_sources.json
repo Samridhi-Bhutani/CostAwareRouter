@@ -1,0 +1,52 @@
+{
+  "description": "Approved external official sources. The fetcher only requests URLs whose host is in allowed_domains. Each page is cached on disk (storage/external_cache) with its URL, fetch time and any publication date found on the page, and indexed into the external_cache Chroma collection. When the network is unavailable the cached copy is used and labelled as such.",
+  "allowed_domains": ["rbi.org.in", "www.rbi.org.in", "dbie.rbi.org.in", "data.rbi.org.in", "finmin.gov.in", "www.finmin.gov.in", "fbil.org.in", "www.fbil.org.in"],
+  "sources": [
+    {
+      "id": "ext-rbi-main",
+      "name": "Reserve Bank of India Official Portal",
+      "authority": "Reserve Bank of India",
+      "base_url": "https://www.rbi.org.in/",
+      "status": "TRUSTED_GOV",
+      "description": "Current policy rates panel, press releases, notifications, MPC statements and Financial Stability Reports.",
+      "pages": [
+        {"id": "rbi-home-current-rates", "url": "https://www.rbi.org.in/", "title": "RBI home page (current rates panel)", "topics": ["repo", "policy rate", "reverse repo", "sdf", "msf", "bank rate", "crr", "slr", "exchange rate", "reference rate", "current rates", "inflation", "latest"]},
+        {"id": "rbi-press-releases", "url": "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx", "title": "RBI press releases", "topics": ["press release", "announcement", "latest", "notification", "lending and deposit rates", "sectoral deployment"]},
+        {"id": "rbi-monetary-policy", "url": "https://www.rbi.org.in/Scripts/Annualpolicy.aspx", "title": "RBI monetary policy statements", "topics": ["monetary policy", "mpc", "repo", "policy statement", "governor"]}
+      ]
+    },
+    {
+      "id": "ext-rbi-dbie",
+      "name": "RBI Database on Indian Economy (DBIE)",
+      "authority": "Reserve Bank of India",
+      "base_url": "https://dbie.rbi.org.in/",
+      "status": "TRUSTED_GOV",
+      "description": "Official statistical database for monetary aggregates, interest rates and banking statistics.",
+      "pages": [
+        {"id": "dbie-home", "url": "https://dbie.rbi.org.in/", "title": "DBIE home page", "topics": ["statistics", "time series", "dbie", "data", "walr", "wadtdr", "lending rate", "deposit rate"]}
+      ]
+    },
+    {
+      "id": "ext-finmin-goi",
+      "name": "Ministry of Finance, Government of India",
+      "authority": "Government of India",
+      "base_url": "https://finmin.gov.in/",
+      "status": "TRUSTED_GOV",
+      "description": "Union Budget documents, Economic Survey and public debt releases.",
+      "pages": [
+        {"id": "finmin-home", "url": "https://finmin.gov.in/", "title": "Ministry of Finance home page", "topics": ["budget", "fiscal", "fiscal deficit", "economic survey", "tax", "gst", "public debt"]}
+      ]
+    },
+    {
+      "id": "ext-fbil",
+      "name": "Financial Benchmarks India Pvt Ltd (FBIL)",
+      "authority": "Financial Benchmarks Administrator",
+      "base_url": "https://www.fbil.org.in/",
+      "status": "REGULATORY_BODY",
+      "description": "Administrator of MIBOR, T-Bill and reference rate benchmarks used for external benchmark lending.",
+      "pages": [
+        {"id": "fbil-home", "url": "https://www.fbil.org.in/", "title": "FBIL home page", "topics": ["mibor", "t-bill", "treasury bill", "benchmark", "reference rate", "term mibor", "fbil"]}
+      ]
+    }
+  ]
+}

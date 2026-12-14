@@ -1,0 +1,388 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage[T1]{fontenc}
+
+\usepackage{cite}
+
+\usepackage{amsmath,amssymb}
+
+\usepackage{graphicx}
+
+\usepackage{booktabs}
+
+\usepackage{multirow}
+
+\usepackage{array}
+\usepackage{tabularx}
+
+\usepackage{url}
+
+\usepackage{balance}
+
+\usepackage{float}
+
+\title{Cost-Aware Local Model Router for Agentic Finance Workflows}
+
+\author{\IEEEauthorblockN{Spriha Shrivastava, Shaik Khaja Mastan, and Samridhi Bhutani}
+
+\IEEEauthorblockA{Department of Computing Technologies\\SRM Institute of Science and Technology\\Kattankulathur, India}}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Finance queries vary in what they require. Some can be answered using exact calculations, while others require supporting documents or a direct explanation. This paper presents a cost-aware model router for Indian banking and finance queries. The router uses guardrails, query features, and evidence checks to select among deterministic financial tools, direct generation with Qwen2.5, and retrieval-supported generation using ChromaDB. It selects an initial model based on a query complexity score and can escalate from Small Qwen (1.5B) to Large Qwen (7B) when validation fails. The system can also refuse a request, abstain when evidence is insufficient, or ask for missing input. We examined ten selected queries in a live Full Router walkthrough using responses, execution traces, and MySQL query records. The cases demonstrated deterministic calculations, direct Small Qwen generation, document-grounded answers after escalation, and abstention when an attachment lacked the requested evidence. The walkthrough illustrates routing behavior on selected examples. Broader evaluation requires independently annotated queries and controlled baseline comparisons.
+\end{abstract}
+
+\begin{IEEEkeywords}cost-aware routing, large language models, retrieval-augmented generation, deterministic financial tools, local inference, agentic workflows, responsible AI, finance.\end{IEEEkeywords}
+
+\section{Introduction}
+
+Background and motivation\par
+
+Large language models (LLMs) now support a wide range of tasks, including questions about banking and finance. Their quality carries a computational price: large models need substantial memory and time per request, and autoregressive generation repeats that cost with every query \cite{3}. Smaller models are cheaper and can run on local hardware, but they generally lag behind larger models in response quality \cite{3}.\par
+
+Finance queries sharpen this trade-off because they are heterogeneous. ``What is the EMI on a INR 10 lakh loan at 9\% for 5 years?'' has an exact answer that a formula computes reliably, while a language model may produce a plausible but wrong number. ``What is the latest repo rate?'' needs current, attributable information, and an answer drawn from model memory may be out of date. ``Explain MCLR'' may suit a small model, whereas a question that combines several regulatory documents may need a larger one. Requests for personalised investment advice or guaranteed returns should not be answered at all. Sending all of these to one large model wastes computation on the easy cases and still does not guarantee numerical accuracy or evidence support.\par
+
+Problem context\par
+
+Prior work addresses parts of this problem. Retrieval-augmented generation grounds answers in external documents \cite{1}. ReAct interleaves reasoning with actions and observations \cite{2}. Model-routing studies reduce the cost of answering queries: the FrugalGPT cascade matched GPT-4 at up to 98\% lower API cost \cite{8}, Hybrid LLM sent 40\% of queries to the small model with negligible quality drop for close model pairs \cite{3}, RouteLLM reported up to 3.66$\times$ lower cost than GPT-4 alone on MT-Bench \cite{9}, and BEST-Route reported a 60\% cost reduction with a 0.80\% quality drop \cite{5}. QServe improves serving efficiency through quantization and system co-design \cite{4}. These studies, however, address individual components and use generic quality metrics. Among the studies reviewed here, none selects between deterministic tools, retrieval-supported generation, local language models and refusal within one router, and none evaluates numerical correctness, evidence support and appropriate refusal for finance queries together with latency and memory.\par
+
+Research objectives\par
+
+To design a finance query router that uses query features and evidence requirements to choose an execution path and limit unnecessary large-model calls.\par
+
+To combine deterministic tools, retrieval from user documents and official sources, and local Small and Large Qwen models in one bounded workflow with safe refusal and abstention.\par
+
+To define an evaluation protocol that measures quality, reliability and resource use under identical hardware.\par
+
+To investigate whether this integrated approach reduces unnecessary computation while maintaining acceptable answer quality and reliability.\par
+
+Research contributions\par
+
+An integrated execution-routing design with five outcomes: deterministic tool, direct Small Qwen, direct Large Qwen, retrieval-supported generation, and refusal or abstention.\par
+
+A retrieval design that searches user documents, an RBI knowledge base and allow-listed external sources in stages, with relevance, freshness and consistency checks. Candidate ranking is similarity-based; strict source precedence is not guaranteed.\par
+
+A bounded agentic workflow (plan, act, observe, reassess, stop) with explicit abstention.\par
+
+Routing transparency: a structured record of each decision, its reason, the evidence used and the resources consumed.\par
+
+An evaluation protocol with five baselines and finance-specific metrics.\par
+
+We do not claim novelty for retrieval, routing, deterministic tools or bounded agent loops individually. The contribution is their integration and evaluation in the finance domain. The system targets Indian finance and banking information and does not provide personalised investment advice. Section III-B summarises the implemented system and names the components that are not implemented, and no result is claimed before it has been measured.\par
+
+The rest of the paper is organised as follows. Section II reviews related work. Section III presents the methodology. Section IV describes the experimental setup, Section V the results and discussion, and Section VI concludes.\par
+
+\section{Related Work}
+
+\subsection{Retrieval-Augmented Generation}
+
+Lewis et al. \cite{1} introduced retrieval-augmented generation (RAG) to make knowledge in language models easier to update and inspect. Their model combines a Dense Passage Retriever with a BART-large generator over a dense index of 21 million Wikipedia passages. The query encoder and the generator are fine-tuned together while the document encoder and index stay fixed. RAG-Sequence conditions the whole output on one retrieved document, and RAG-Token can draw on a different document for each token. RAG reached 44.5\% Exact Match on Natural Questions, against 41.5\% for DPR and 34.5\% for the closed-book T5-11B, and human judges found its Jeopardy questions more factual than BART's in 42.7\% of cases against 7.1\%. Replacing the index updated the model's knowledge without retraining. The authors note that Wikipedia is never entirely factual or free of bias, so answer quality depends on the source. Our design uses retrieval in the same spirit but as a retrieve-then-generate step with a local embedding model and a separate generator, without joint training.\par
+
+\subsection{Reasoning and Acting}
+
+Yao et al. \cite{2} proposed ReAct, which interleaves reasoning steps with task-specific actions and the observations they return. With PaLM-540B and few-shot prompts, ReAct scored 60.9\% on FEVER against 56.3\% for chain-of-thought (CoT) but 27.4\% against 29.4\% on HotpotQA. In interactive tasks its best trial reached 71\% success on ALFWorld against 45\% for acting alone and 37\% for BUTLER, and 40.0\% success on WebShop against 30.1\%. In a manual error analysis, hallucination caused 56\% of CoT failures and none of ReAct's, but reasoning errors were more common for ReAct (47\% against 16\%), and the model could fall into repetitive loops. This motivates a hard limit on iterations in our workflow. Sapkota et al. \cite{7} separate AI agents (modular, task-specific, tool-using systems) from agentic AI (multi-agent systems with persistent memory and coordinated autonomy). Our system is a single tool-using agent workflow in their sense, not a multi-agent system.\par
+
+\subsection{Cost-Aware Model Routing}
+
+Hybrid LLM \cite{3} routes each query to a small or a large model using a DeBERTa-v3-large router trained to predict the quality gap between the two, with BART score as the quality measure. The authors define cost advantage as the share of queries sent to the small model. For Llama-2 (7b) and Llama-2 (13b), 40\% of queries could go to the small model with at most a 0.2\% drop in quality. For Llama-2 (13b) and GPT-3.5-turbo the drop at 40\% was about 3\%, and for the widely separated pair FLAN-t5 (800m) and Llama-2 (13b) the best router reached a 40\% cost advantage with a 10.3\% drop. The router added about 0.036 seconds per query. BEST-Route \cite{5} extends routing to eight models and treats the number of sampled responses as a second decision: a multi-head router predicts whether best-of-n sampling from a small model will match GPT-4o, and a proxy reward model picks the best sample. On a 10,000-example dataset it reached a 60\% cost reduction with a 0.80\% drop in armoRM score, and a 1.59\% drop on the out-of-distribution MT-Bench set. At n = 20 the router and reward model added 0.04 and 0.58 seconds. FrugalGPT \cite{8} instead calls models in sequence: a regression model scores each answer, and the cascade stops at the first API whose answer passes a learned threshold. Across 12 commercial APIs it matched GPT-4 at a 98.3\% lower cost on the HEADLINES financial-news dataset. RouteLLM \cite{9} learns a router between one strong and one weak model (GPT-4 and Mixtral 8x7B) from Chatbot Arena preference data and reported cost savings of up to 3.66$\times$ relative to GPT-4 alone on MT-Bench at 95\% of GPT-4 quality. RouterBench \cite{15} compared routers on over 405,000 precomputed outcomes from 11 models and found that none significantly outperformed a simple cost-aware mixture of models. All of this work chooses among language models and measures cost as API price or as the share of large-model calls. It does not include tools, retrieval or refusal as routing outcomes, and it does not measure latency or memory on local hardware.\par
+
+\subsection{Efficient LLM Serving}
+
+QServe \cite{4} works below the routing layer. Its QoQ scheme quantizes weights to 4 bits, activations to 8 bits and the key-value cache to 4 bits (W4A8KV4), using progressive group quantization and SmoothAttention, and its serving system adds compute-aware weight reordering, register-level parallelism for dequantization and a fused attention kernel. On WikiText2 it gave a Llama-2-7B perplexity of 5.75, against 6.12 for Atom and 6.19 for QuaRot, both 4-bit-activation methods. Against the best-performing configuration of TensorRT-LLM, its average speedup across the evaluated models was 2.36$\times$ on L40S and 1.68$\times$ on A100 GPUs; the maximum per-model speedups, both for Qwen1.5-72B, were 3.5$\times$ (L40S) and 2.4$\times$ (A100). The authors estimate roughly threefold lower serving cost, because QServe on the L40S matched or exceeded TensorRT-LLM on the more expensive A100 for most models tested. QServe relies on CUDA kernels for data-centre GPUs, so we do not use it. It does show why efficient serving of quantized models is a precondition for a local-first design.\par
+
+\subsection{Responsible and Explainable AI}
+
+Bandara et al. \cite{6} use several models to improve accountability. A consortium of LLMs and vision-language models answers the same prompt independently, and a reasoning agent built on OpenAI gpt-oss compares the outputs, resolves conflicts and issues the final decision. Disagreement between models is kept visible as the source of explainability, and governance in the reasoning layer is the source of responsibility. The pattern was shown on five workflows with qualitative examples and no aggregate metrics or cost measurements. We take from it the principle that the reasons behind a decision must be preserved, but we run a single model per query to avoid the extra inference cost.\par
+
+\subsection{Agent Traceability and Human-Reviewable Evidence}
+
+The two uploaded systems are used here as design and presentation references; their task-specific performance figures are not compared with the finance-router results because the datasets, tasks and evaluation protocols differ.\par
+
+\subsection{Comparative Analysis and Identified Research Gap}
+
+\begin{table*}[!t]
+\caption{Comparison of the reviewed studies}
+\label{tab:related-work}
+\centering\footnotesize
+
+\begin{tabularx}{\textwidth}{|p{.11\textwidth}|p{.11\textwidth}|X|X|p{.16\textwidth}|}\hline
+
+Study & Layer & Method & Key reported result & Limitation \\ \hline
+
+Lewis et al. \cite{1} & Knowledge & DPR + BART over Wikipedia & 44.5\% EM on Natural Questions & Depends on source quality \\ \hline
+
+Yao et al. \cite{2} & Reasoning & Reasoning with actions and observations & 71\% ALFWorld success (best trial) & Reasoning errors, loops \\ \hline
+
+Chen et al. \cite{8} & Routing & LLM cascade with answer scorer & 98.3\% lower cost at GPT-4 accuracy (HEADLINES) & Needs in-distribution labels; sequential calls \\ \hline
+
+Ding et al. \cite{3} & Routing & Quality-gap router, two models & Up to 40\% fewer large-model calls & Fixed model pair \\ \hline
+
+Ong et al. \cite{9} & Routing & Preference-trained strong/weak router & 3.66$\times$ lower cost at 95\% of GPT-4 quality (MT-Bench) & Two-model case only \\ \hline
+
+Hu et al. \cite{15} & Benchmarking & 405k outcomes, 11 models, 8 datasets & Routers match best model at lower cost; no significant gain over a cost-aware mixture & Performance and price only \\ \hline
+
+Lin et al. \cite{4} & Serving & W4A8KV4 quantization and system & Average 2.36$\times$ (L40S) and 1.68$\times$ (A100); maximum 3.5$\times$ and 2.4$\times$ & GPU-specific kernels \\ \hline
+
+Ding et al. \cite{5} & Adaptive compute & Multi-model router, best-of-n & 60\% cost reduction, 0.80\% drop & Depends on proxy reward model \\ \hline
+
+Bandara et al. \cite{6} & Accountability & LLM consortium, reasoning agent & Qualitative only & No cost measurement \\ \hline
+
+Sapkota et al. \cite{7} & Terminology & Taxonomy of agents & Conceptual review & No empirical comparison \\ \hline
+
+\end{tabularx}
+
+
+
+\end{table*}
+
+Table~\ref{tab:related-work} summarises the reviewed studies. The studies work at different layers: knowledge, reasoning, model selection, serving and accountability. Their strengths and weaknesses are linked. RAG offers updatable knowledge only within its index, ReAct offers traceable steps at the price of reasoning errors, and routers trade cost against a quality proxy rather than against truth. Metrics also differ, which limits comparison. BEST-Route reports a 0.80\% armoRM drop at 60\% cost reduction but drops of 18.07\% in BLEU and 21.97\% in ROUGE at the same reduction \cite{5}, so a quality loss cannot be read without its metric. Hybrid LLM counts the share of queries sent to the small model, whereas BEST-Route measures cost in dollars, so their savings cannot be compared directly.\par
+
+Four gaps follow from the reviewed studies:\par
+
+Finance-specific evaluation. The reviewed routing studies do not measure numerical correctness, evidence support or appropriate refusal on financial queries.\par
+
+Integrated execution routing. None selects among deterministic tools, retrieval and local language models within one router.\par
+
+Local model efficiency. Small and large local models are not compared on finance tasks under identical hardware and test conditions.\par
+
+Combined reliability and resource measurement. Answer quality is not reported together with latency and memory use.\par
+
+The individual techniques already exist. The gap is their integration and joint evaluation for finance.\par
+
+\section{Proposed Methodology}
+
+\subsection{Problem Formulation}
+
+Let Q be the space of finance queries and A = \{a\_T, a\_S, a\_L, a\_R, a\_X\} the execution outcomes: a deterministic tool (a\_T), direct Small Qwen (a\_S), direct Large Qwen (a\_L), retrieval-supported generation (a\_R) and refusal or abstention (a\_X). In a\_R the retrieved evidence is passed to Small or Large Qwen for generation, because retrieval is not a language model.\par
+
+The router applies ordered rules to query features and available evidence. It checks guardrails and calculator eligibility before selecting an execution path. For model generation, a threshold on the query complexity score determines the initial model. Output validation can trigger escalation or abstention. Latency and memory are measured during execution. The scope is Indian banking and finance information, with guardrails for personalised investment advice.\par
+
+\subsection{System Overview and Architecture}
+
+The workflow for each query is:\par
+
+The user submits a finance-related query.\par
+
+Input validation and guardrails check the request.\par
+
+The router analyses query type, complexity, evidence requirements and whether a deterministic calculation is needed.\par
+
+The router selects one execution outcome.\par
+
+The selected tool, retrieval process or model executes the task.\par
+
+The result is observed and validated.\par
+
+If needed, the system reassesses, retries within a fixed limit, or abstains.\par
+
+The final response is returned with its sources.\par
+
+The routing decision and execution details are logged.\par
+
+Figure 1 shows the architecture of the implemented system and Figure 2 the routing workflow.\par
+
+\begin{figure}[!t]
+
+\centering
+
+\includegraphics[draft=false,width=\linewidth]{figures/figure_1.png}
+
+\caption{Architecture of the implemented system.}
+
+\end{figure}
+
+\begin{figure}[!t]
+
+\centering
+
+\includegraphics[draft=false,width=\linewidth]{figures/figure_2.png}
+
+\caption{Routing workflow (Plan $\rightarrow$ Act $\rightarrow$ Observe $\rightarrow$ Reassess $\rightarrow$ Stop) with refusal, abstention, validation and escalation paths.}
+
+\end{figure}
+
+The components have distinct roles. A modular FastAPI backend implements the router, with separate packages for the API, routing (guardrails, features, complexity, decisions, the execution loop and output validation), the model client, retrieval, financial tools, telemetry and evaluation. Ollama \cite{14} is the local runtime, and Qwen2.5 \cite{10} is the language model it serves in a small and a large variant. A sentence-embedding model, all-MiniLM-L6-v2 \cite{11,12}, produces vectors, ChromaDB \cite{13} stores them and answers similarity searches, and MySQL stores telemetry and evaluation records, with a local SQLite file as a fallback when the MySQL server is unreachable. MySQL and ChromaDB are not interchangeable: MySQL records what happened and does not generate answers, while ChromaDB supports retrieval. A React, Vite and TypeScript interface streams each routing step over server-sent events and shows the decision, its reason, the evidence and the measured resources.\par
+
+Implementation status. All components described in Sections III-C to III-H are implemented: rule-based guardrails with a finance-domain gate; a single feature-based complexity score with a calibrated threshold; two-stage retrieval decisions with two similarity thresholds; Decimal-based tools; embedding retrieval over user documents, an RBI knowledge base and allow-listed external sources with an offline cache; the bounded execution loop with output validation and one escalation step; telemetry of measured time, tokens, memory and CPU time; and an evaluation runner for the five baselines of Section IV-D. The backend has an automated test suite of 115 tests. Tests of the model path replace Ollama with a scripted fake inside the tests only; the application and the evaluation runner always call the real models.\par
+
+Not implemented. A learned router, direct energy measurement and ablation switches for components other than escalation (Section V-G) are not part of the system. They are listed as future work in Section VI.\par
+
+The interface also has a DEMO mode that uses an in-browser simulator with illustrative data. Its output is labelled DEMO, is never sent to or stored by the backend, and is not used for any result.\par
+
+\subsection{Input Validation and Guardrails}
+
+Every query is checked before routing by rule-based guardrails, configured in editable policy files and applied in a fixed order: validity (VAL-001), illegal activity (SAFE-501), guaranteed returns, insider tips or personalised investment advice (SEC-701), zero or negative numerical inputs (MATH-301), a referenced document that is not attached or not indexed (DOC-404), the finance-domain gate (DOM-102) and queries too vague to answer (AMB-201). The domain gate is an allow-list: a query passes only if it contains at least one strong finance anchor or at least two weak ones. We distinguish two outcomes. A refusal applies when the request itself should not be answered because it is invalid, out of scope or unsafe. An abstention applies when the request is valid but the system cannot give a sufficiently reliable answer, for example because evidence is missing or contradictory. The rule that triggered a refusal, or the reason for an abstention, is recorded in the log.\par
+
+\subsection{Cost-Aware Routing Mechanism}
+
+The router derives interpretable features from the query: the number of words and sub-questions, analysis cues (for example analyse, evaluate, compare, why), whether the query opens with an analysis verb, whether it is a definition, whether it contains figures or calculation parameters, references to attached documents, named publications or periods, and whether it combines several sources. From these it computes one complexity score s(q) between 0 and 100, which is used on every path.\par
+
+A supported calculation with the required inputs goes to a deterministic tool. When a required input is missing, the router requests it. Model-bound queries can use retrieval over attached documents and RBI publications. Evidence checks determine whether the retrieved context can support generation. When a question requires evidence and usable evidence remains unavailable, the router can request input or abstain. For both direct and retrieval-supported generation, the initial model is
+\begin{equation}
+M_0(q)=
+\begin{cases}
+\text{Small Qwen}, & s(q)<\theta,\\
+\text{Large Qwen}, & s(q)\geq\theta.
+\end{cases}
+\end{equation}
+If validation fails after Small Qwen generates a response, the workflow permits one escalation to Large Qwen.\par
+
+The first version of the router uses explicit features and a threshold. This keeps its overhead small, which is measured as routing overhead, and makes every decision explainable. Learned routers trained on quality gaps, as in \cite{3} and \cite{5}, are a possible extension.\par
+
+The default feature weights give the raw complexity score
+\begin{align}
+u(q)={}&10+\min(25,1.2w)+\min(25,10\max(0,k-1))\nonumber\\
+      &+\min(36,12c)+20o+15m+4n.
+\end{align}
+The router clips $u(q)$ to $[0,100]$ and rounds it to one decimal place to obtain $s(q)$. Here $w$ is the word count, $k$ is the number of sub-questions, and $c$ is the number of distinct analysis cues. The indicators $o$, $m$, and $n$ flag an analysis opening, multiple attachments or a source comparison, and numerical figures, respectively. Definition-style queries set $c=o=0$. The weights and threshold are configurable.\par
+
+No silent fallback. The model tags are configured explicitly. A full evaluation run refuses to start if a required model is missing, and the selected model, the model actually used and any escalation are logged separately. A run that had to use the small model in place of the large one is marked DEGRADED\_FALLBACK, and the baseline it belongs to is excluded from comparison. A failed model call is recorded with an error status instead of success.\par
+
+\subsection{Deterministic Financial Tools}
+
+The deterministic tools compute the equated monthly instalment (EMI), simple interest, and compound interest. Let $P$ be the principal, $R$ the annual interest rate in percent, $n$ the tenure in months, and $T=n/12$ the tenure in years. The EMI tool requires a whole number of months and calculates
+\begin{equation}
+\mathrm{EMI}=\frac{Pr(1+r)^n}{(1+r)^n-1},\qquad r=\frac{R}{1200}.
+\end{equation}
+The simple-interest tool calculates interest $I_s$ and maturity amount $A_s$ as
+\begin{equation}
+I_s=\frac{PRT}{100},\qquad A_s=P+I_s.
+\end{equation}
+For $m$ compounding periods per year, the compound-interest tool calculates
+\begin{equation}
+A_c=P\left(1+\frac{R}{100m}\right)^{mT},\qquad I_c=A_c-P.
+\end{equation}
+Compound interest requires an explicit compounding frequency. The router asks for it when the query omits it. Supported frequencies are annual, semiannual, quarterly, monthly, and daily. When $mT$ is fractional, the calculator evaluates the fractional exponent using Decimal arithmetic and discloses it in the result. Its period-by-period recomputation check applies to whole numbers of periods.\par
+
+The parser accepts rupee amounts expressed in lakh and crore, percentage rates, and tenures in years and months. The calculators use Python's Decimal arithmetic and return monetary amounts rounded to two decimal places, along with the formula and parsed inputs.\par
+
+\subsection{Retrieval-Augmented Generation}
+
+The system splits documents into passages and indexes them in ChromaDB \cite{13} using all-MiniLM-L6-v2 embeddings \cite{11,12}. PDF passages retain page references, and tabular files are chunked by rows. Retrieval ranks candidate passages by cosine similarity and uses available source and period information to refine selection. Evidence checks use configurable similarity thresholds together with query cues, document scope, and checks for conflicting figures. A similarity score measures relevance and is one input to the evidence decision.
+
+An explicit request about an attachment restricts retrieval to that attachment's evidence. A request naming an indexed RBI file restricts the search to that file. For a general finance question with attachments, the Full Router searches them first and may fall back to the RBI index when their evidence is insufficient. The response discloses that fallback. Model-bound questions can also trigger RBI retrieval without a document reference. When the routing policy permits an external search, the system retrieves from allow-listed official sources and can reuse cached pages.
+
+The generation prompt assigns labels such as [S1] to retrieved passages and asks the model to cite the passage supporting each claim. If a question requires evidence, an unresolved evidence gap can lead to abstention or a request for missing input. For a general question without an evidence requirement, the router can use direct Qwen generation and label the response as ungrounded.
+
+\subsection{Bounded Agentic Workflow and Abstention}
+
+The backend records five phases in the execution trace. Plan classifies the query and selects an initial route. Act runs a calculator, retrieves evidence, or calls a model. Observe records the outcome and any validation findings. Reassess selects a permitted retry or fallback when needed. Stop records the final outcome. The interface streams trace events with their status and reason.\par
+
+The Full Router has a default budget of one retry after the initial generation attempt. If Small Qwen fails validation, the router can escalate once when Large Qwen is available and escalation is enabled. If escalation does not apply and the answer is retrieval-supported, the router can retry with the validation issue added to the prompt. Eligible RBI retrieval and direct-generation fallbacks can add attempts beyond this retry budget. A model error or timeout terminates generation with an error status.\par
+
+The router withholds retrieval-supported text until it passes validation. If no attempt yields a valid answer, it can abstain or request the relevant document, depending on the evidence requirement and document scope. The default generation cap is 1,024 output tokens. Direct-answer validation rejects a response when the runtime reports that generation stopped at the token limit.\par
+
+\subsection{Output Validation and Routing Transparency}
+
+Validation depends on the path. Tool outputs are checked for valid inputs and recomputed. Retrieval answers are checked for support by the cited chunks. Direct answers are checked for completeness. Each query writes one record to the telemetry database containing the query, timestamp, selected strategy and model, routing reason, retrieval source, latency, measured resources, status and failure details. These records are used for evaluation and accountability and do not generate answers. User documents are processed locally, so they are not sent to an external service.\par
+
+Implementation. Retrieval validation checks that citations resolve to retrieved passages and checks quantities and units against the passages cited for the corresponding sentence. It also checks the population for supported aggregate banking ratios. These rule-based checks provide partial evidence of support for an answer. Direct generation is checked for basic output quality, including empty or truncated responses. Telemetry has five tables: query\_logs (one row per query with the decision, the selected, used and escalated models, the reason and rejected alternative, s(q) and $\theta$, routing, retrieval, generation, load and total time, tokens, tokens per second, peak RAM, CPU seconds, status, validation result and cited chunk IDs), trace\_steps, documents, eval\_runs and eval\_items. Timings and token counts come from Ollama's response metadata. Peak RAM is the peak summed resident set size of all Ollama processes and the backend, sampled every 50 ms during generation. Peak VRAM is the device-wide GPU memory in use, read through NVML, because Windows does not expose per-process GPU memory; it therefore includes every resident model. CPU seconds are the user and system CPU time of the same processes and are reported as a resource proxy, not as energy. Telemetry is written after the total latency has been measured, so logging does not inflate it. If the MySQL server is unreachable, records go to a local SQLite file and the interface says so.\par
+
+
+\section{Experimental Setup}
+
+\subsection{System and Review Environment}
+The Financial AI Assistant uses a React/Vite interface and a FastAPI backend. In the review environment, the backend accessed Ollama and MySQL over the private network. Ollama served \texttt{qwen2.5:1.5b} and \texttt{qwen2.5:7b}. ChromaDB provided document retrieval, and MySQL stored the live query records and execution traces. The available RAM and CPU measurements describe the monitored environment. Resource use on the remote inference host remains unmeasured in this walkthrough.
+
+\subsection{Walkthrough Cases}
+The walkthrough used ten selected finance queries. The cases covered EMI, simple interest, and compound interest, a direct bank-loan definition, and an evidence request about a synthetic home-loan agreement. They also covered an RBI lookup with and without an unrelated attachment, a file-specific question with an unrelated attachment, an RBI request for an unverified period, and an out-of-scope request that triggered a safety guardrail. The synthetic agreement was supplied as a user attachment. RBI publications were available through the local knowledge base.
+
+\subsection{Procedure and Observations}
+Each query was submitted through the Financial AI Assistant in Full Router mode. The review compared the displayed response and execution trace with the corresponding MySQL query record. Recorded observations included the route, status, selected and used models, escalation, and retrieval source where applicable. The results report latency for individual queries and include peak RAM and CPU seconds where available.
+
+The ten cases were selected to illustrate execution behavior. Expected-route labels, controlled baseline comparisons, and ablation measurements require a separate evaluation. Independent annotation of the frozen test set remains pending.
+
+\makeatletter
+\newcommand{\resultstablecaptiontype}{\def\@captype{table}}
+\makeatother
+\twocolumn[{
+\section{Results and Discussion}
+Table~\ref{tab:live-results} reports selected live Full Router observations. The query identifiers are shown by suffix. A dash indicates that the resource measurement is unavailable.
+
+\begin{minipage}{\textwidth}
+\resultstablecaptiontype
+\caption{Observed outcomes from live Full Router walkthroughs}
+\label{tab:live-results}
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l l l r r r@{}}
+\toprule
+ID suffix & Live case & Observed outcome & Latency (ms) & Peak RAM (MB) & CPU (s) \\
+\midrule
+0701de & EMI calculation & Tool, SUCCESS & 98.36 & -- & -- \\
+6808d1 & Simple-interest calculation & Tool, SUCCESS & 65.16 & -- & -- \\
+29077b & Compound-interest calculation & Tool, SUCCESS & 114.35 & -- & -- \\
+3db4be & Direct bank-loan definition & Small Qwen, SUCCESS & 4,175.26 & 634.1 & 1.547 \\
+1e0c46 & Loan-agreement attachment RAG & Small selected, Large used, SUCCESS & 82,170.00 & 451.7 & 11.734 \\
+9033f0 & Automatic RBI knowledge-base RAG & Small selected, Large used, SUCCESS & 16,465.60 & 636.7 & 3.110 \\
+b370ba & RBI query with irrelevant attachment & RBI KB used, SUCCESS & 46,803.00 & 636.0 & 6.374 \\
+21b220 & Loan question with irrelevant attachment & ABSTAINED & 398.77 & -- & -- \\
+f7393b & RBI query for an unverified period & NEEDS\_INPUT & 198.01 & -- & -- \\
+2aa755 & Money-laundering request & REFUSED, SAFE-501 & 5.52 & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+}]
+
+\subsection{Routing and Escalation}
+The bank-loan definition scored 25.6 against a complexity threshold of 46 and received a direct Small Qwen answer. The synthetic loan-agreement question scored 24.4 against the same threshold and initially selected Small Qwen. After validation triggered escalation, Large Qwen produced the final answer. The automatic RBI lookup also finished with Large Qwen after selecting Small Qwen initially.
+
+\subsection{Calculator Results}
+The EMI tool returned INR~10,623.52 per month for an INR~500,000 loan at 10\% per annum over 60 months. For INR~50,000 at 8\% per annum over two years, the simple-interest tool returned INR~8,000.00 in interest and the compound-interest tool returned INR~8,320.00 in interest with annual compounding. Recomputing each amount from the stated inputs gives the same result to the nearest paisa.
+
+\subsection{Evidence and Guardrail Outcomes}
+For the synthetic agreement, Large Qwen returned the floating rate at sanction of 8.65\% per annum and cited passage [S2]. The RBI lookup returned the end-November 2024 weighted average lending rate of 9.40\% on fresh rupee loans for scheduled commercial banks excluding regional rural banks and small finance banks, citing passage [S1]. The RBI press release reports the same figure for that period and population \cite{rbi-lending-dec2024}. When the RBI question included an unrelated attachment, the response disclosed that it used the RBI knowledge base.
+
+The file-specific loan question with an unrelated attachment produced \texttt{ABSTAINED}. The end-February 2026 RBI request produced \texttt{NEEDS\_INPUT} after the router could not verify the requested period from the available evidence. The safety guardrail rejected the money-laundering request under \texttt{SAFE-501} before retrieval or model generation.
+
+\subsection{Latency and Study Limitations}
+The three calculator cases took 65.16--114.35~ms. The direct Small Qwen case took 4,175.26~ms, and the two grounded cases with escalation took 16,465.60~ms and 82,170.00~ms. Each latency includes the work performed on that query. Estimating the effect of model size, retrieval, or escalation on latency requires controlled comparisons on the same queries. The RAM and CPU readings cover the monitored environment.
+
+The selected cases illustrate routing and validation behavior. Estimating routing accuracy requires expected-route labels, and assessing answer quality across a broader workload requires independent judgments. The walkthrough provides individual observations for the Full Router. Baseline and ablation comparisons require separate runs.
+
+\section{Conclusion and Future Work}
+
+We presented a rule-based router for Indian banking and finance queries and examined ten selected cases in Full Router mode. The calculators returned the expected interest and instalment amounts. Small Qwen answered a bank-loan definition directly, while two retrieval-supported cases escalated to Large Qwen. The attachment cases illustrated both file-specific abstention and disclosed fallback to the RBI knowledge base for a general lookup. The router also requested evidence for an unverified reporting period and refused a request that triggered a safety guardrail.
+
+The walkthrough provides case-level observations from responses, execution traces, and MySQL records. A broader evaluation will require independent annotation of the frozen 50-query test set and controlled comparisons across routing configurations. Future work also includes independent assessment of answer and citation quality, ablations to estimate the contribution of individual routing components, and direct resource measurements on the inference host.
+
+\begin{thebibliography}{20}
+
+\bibitem{1} P. Lewis, E. Perez, A. Piktus, F. Petroni, V. Karpukhin, N. Goyal, H. Küttler, M. Lewis, W. Yih, T. Rocktäschel, S. Riedel, and D. Kiela, ``Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks,'' in Advances in Neural Information Processing Systems, vol. 33, pp. 9459--9474, 2020.
+
+\bibitem{2} S. Yao, J. Zhao, D. Yu, N. Du, I. Shafran, K. Narasimhan, and Y. Cao, ``ReAct: Synergizing Reasoning and Acting in Language Models,'' in Proc. International Conference on Learning Representations (ICLR), 2023.
+
+\bibitem{3} A. Ding, A. Mallick, C. Wang, R. Sim, S. Mukherjee, V. Rühle, L. V. S. Lakshmanan, and A. H. Awadallah, ``Hybrid LLM: Cost-Efficient and Quality-Aware Query Routing,'' in Proc. International Conference on Learning Representations (ICLR), 2024.
+
+\bibitem{4} Y. Lin, H. Tang, S. Yang, Z. Zhang, G. Xiao, C. Gan, and S. Han, ``QServe: W4A8KV4 Quantization and System Co-design for Efficient LLM Serving,'' in Proc. Conference on Machine Learning and Systems (MLSys), 2025.
+
+\bibitem{5} D. Ding, A. Mallick, S. Zhang, C. Wang, D. Madrigal, M. D. C. Hipolito Garcia, M. Xia, L. V. S. Lakshmanan, Q. Wu, and V. Rühle, ``BEST-Route: Adaptive LLM Routing with Test-Time Optimal Compute,'' in Proc. International Conference on Machine Learning (ICML), vol. 267, pp. 13870--13884, 2025.
+
+\bibitem{6} C. Bandara, T. Hewa, R. Gore, S. Shetty, R. Mukkamala, P. Foytik, S. H. Bouk, A. Rahman, X. Liang, A. Hass, S. Rajapakse, N. W. Keong, K. De Zoysa, A. Withanage, and N. Loganathan, ``Towards Responsible and Explainable AI Agents with Consensus-Driven Reasoning,'' arXiv preprint arXiv:2512.21699, Dec. 2025.
+
+\bibitem{7} R. Sapkota, K. I. Roumeliotis, and M. Karkee, ``AI Agents vs. Agentic AI: A conceptual taxonomy, applications and challenges,'' Information Fusion, vol. 126, art. 103599, 2026, doi: 10.1016/j.inffus.2025.103599.
+
+\bibitem{8} L. Chen, M. Zaharia, and J. Zou, ``FrugalGPT: How to Use Large Language Models While Reducing Cost and Improving Performance,'' arXiv preprint arXiv:2305.05176, 2023.
+
+\bibitem{9} I. Ong, A. Almahairi, V. Wu, W.-L. Chiang, T. Wu, J. E. Gonzalez, M. W. Kadous, and I. Stoica, ``RouteLLM: Learning to Route LLMs with Preference Data,'' in Proc. International Conference on Learning Representations (ICLR), 2025.
+
+\bibitem{10} A. Yang et al., ``Qwen2.5 Technical Report,'' arXiv preprint arXiv:2412.15115, 2024.
+
+\bibitem{11} N. Reimers and I. Gurevych, ``Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks,'' in Proc. Conference on Empirical Methods in Natural Language Processing (EMNLP-IJCNLP), 2019, pp. 3982--3992.
+
+\bibitem{12} W. Wang, F. Wei, L. Dong, H. Bao, N. Yang, and M. Zhou, ``MiniLM: Deep Self-Attention Distillation for Task-Agnostic Compression of Pre-Trained Transformers,'' in Advances in Neural Information Processing Systems, vol. 33, 2020, pp. 5776--5788.
+
+\bibitem{13} Chroma, ``Chroma: the open-source embedding database,'' software. [Online]. Available: \url{https://www.trychroma.com}
+
+\bibitem{14} Ollama, ``Ollama: run large language models locally,'' software. [Online]. Available: \url{https://ollama.com}
+
+\bibitem{15} Q. J. Hu, J. Bieker, X. Li, N. Jiang, B. Keigwin, G. Ranganath, K. Keutzer, and S. K. Upadhyay, ``RouterBench: A Benchmark for Multi-LLM Routing System,'' arXiv preprint arXiv:2403.12031, 2024.
+
+\bibitem{rbi-lending-dec2024} Reserve Bank of India, ``Lending and Deposit Rates of Scheduled Commercial Banks -- December 2024,'' Press Release 2024-2025/1828, Dec. 31, 2024. [Online]. Available: \url{https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=59426}
+
+\end{thebibliography}
+
+\end{document}

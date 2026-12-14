@@ -1,0 +1,45 @@
+{
+  "generated_at": "2026-11-17T17:40:47",
+  "fitted_on": "dev",
+  "n": 100,
+  "thresholds": {
+    "complexity_threshold": 46.0,
+    "high_similarity_threshold": 0.68,
+    "low_similarity_threshold": 0.46,
+    "similarity_threshold": 0.28
+  },
+  "dev_routing_accuracy": 0.98,
+  "other_datasets": {
+    "heldout": {
+      "n": 65,
+      "routing_accuracy": 0.9846
+    },
+    "bench150_dev": {
+      "n": 100,
+      "routing_accuracy": 0.95
+    },
+    "bench150_test": {
+      "n": 50,
+      "routing_accuracy": 0.96
+    }
+  },
+  "grid": {
+    "theta": [
+      30,
+      80,
+      2
+    ],
+    "high": [
+      0.55,
+      0.8,
+      0.01
+    ],
+    "low": [
+      0.36,
+      0.58,
+      0.02
+    ]
+  },
+  "embedder": "sentence-transformers/all-MiniLM-L6-v2",
+  "note": "Routing accuracy without model calls; queries sent to external sources are scored as abstentions. The other datasets were inspected during development, so they are not blind test sets."
+}

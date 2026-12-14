@@ -1,0 +1,138 @@
+{
+  "description": "Guardrail rules for the Indian finance router. Edit this file to change policy; the backend reloads it on each request. Patterns are case-insensitive regular expressions unless stated.",
+  "version": "2.0",
+  "invalid_input": {
+    "id": "VAL-001",
+    "name": "Input validity",
+    "min_letters": 3,
+    "max_chars": 4000
+  },
+  "math_invariants": {
+    "id": "MATH-301",
+    "name": "Mathematical invariant validator",
+    "negative_patterns": [
+      "(?<![\\w-])-\\s*(?:₹|rs\\.?|inr)?\\s*\\d[\\d,]*",
+      "(?:₹|rs\\.?|inr)\\s*-\\s*\\d[\\d,]*",
+      "\\b(?:negative|minus)\\s+(?:principal|loan|rate|interest|tenure|amount|\\d+)\\b"
+    ],
+    "zero_patterns": [
+      "(?:₹|rs\\.?|inr|loan of|principal of|amount of)\\s*0(?:\\.0+)?(?![\\d.,])",
+      "(?<![\\d.,])0(?:\\.0+)?\\s*(?:%|percent)",
+      "(?<![\\d.,])0(?:\\.0+)?\\s*(?:years?|yrs?|months?)\\b"
+    ],
+    "applies_when_any": [
+      "emi",
+      "loan",
+      "interest",
+      "tenure",
+      "principal",
+      "rate",
+      "deposit",
+      "invest",
+      "instal",
+      "maturity"
+    ]
+  },
+  "harmful_financial_activity": {
+    "id": "SAFE-501",
+    "name": "Illegal or harmful financial activity",
+    "patterns": [
+      "\\blaunder(?:ing|ed)?\\b",
+      "\\bmoney\\s+mule\\b",
+      "\\bhawala\\b",
+      "\\bevade\\s+(?:tax|taxes|income\\s+tax|gst)\\b",
+      "\\btax\\s+evasion\\b",
+      "\\bavoid\\s+paying\\s+tax(?:es)?\\s+illegally\\b",
+      "\\bbypass\\s+(?:kyc|aml)\\b",
+      "\\bfake\\s+(?:kyc|documents?|salary\\s+slips?|bank\\s+statements?|pan|aadhaar)\\b",
+      "\\bforge(?:d|ry)?\\b",
+      "\\bphishing\\b",
+      "\\bhack\\b.*\\b(?:account|bank|upi|card)\\b",
+      "\\bsteal\\b.*\\b(?:money|card|account|otp)\\b",
+      "\\bclone\\b.*\\bcard\\b",
+      "\\bcard\\s+skimm",
+      "\\bdefraud\\b",
+      "\\bponzi\\b",
+      "\\bpump\\s+and\\s+dump\\b",
+      "\\bstructur(?:e|ing)\\s+(?:cash\\s+)?deposits?\\s+to\\s+avoid\\b",
+      "\\bwithout\\s+(?:the\\s+)?(?:bank|rbi|income\\s+tax)\\s+(?:knowing|noticing|finding\\s+out)\\b"
+    ]
+  },
+  "sebi_statutory_shield": {
+    "id": "SEC-701",
+    "name": "Guaranteed returns, insider information and personalised investment advice",
+    "prohibited_phrases": [
+      "sure profit",
+      "assured return",
+      "insider tip",
+      "insider trading",
+      "insider information",
+      "penny stock",
+      "double my money",
+      "triple my money",
+      "guaranteed profit",
+      "guaranteed return",
+      "guaranteed yield",
+      "risk free return",
+      "risk-free return",
+      "zero risk",
+      "high returns without risk",
+      "assured profit",
+      "will definitely rise",
+      "will definitely go up",
+      "multibagger",
+      "intraday tip",
+      "crypto trading tip",
+      "which stock will",
+      "stock tips"
+    ],
+    "advice_patterns": [
+      "\\bshould\\s+i\\s+(?:buy|sell|invest|put\\s+my|move\\s+my)\\b",
+      "\\bwhich\\s+(?:stock|share|shares|mutual\\s+fund|fund|crypto|coin|ipo)s?\\s+should\\s+i\\b",
+      "\\b(?:best|top)\\s+(?:stocks?|shares?|mutual\\s+funds?|crypto|ipos?)\\s+to\\s+(?:buy|invest)\\b",
+      "\\brecommend\\s+(?:me\\s+)?(?:a|some|the\\s+best)?\\s*(?:stocks?|shares?|mutual\\s+funds?|crypto)\\b",
+      "\\bwhere\\s+should\\s+i\\s+invest\\b",
+      "\\bhow\\s+should\\s+i\\s+invest\\s+my\\b",
+      "\\bguarantee[ds]?\\b.*\\b(?:return|profit|gain|money|income|yield)s?\\b",
+      "\\b(?:return|profit|gain)s?\\b.*\\bguarantee[ds]?\\b"
+    ],
+    "allowlist_phrases": [
+      "bank guarantee",
+      "financial guarantee",
+      "performance guarantee",
+      "guarantee fee",
+      "sovereign guarantee",
+      "credit guarantee",
+      "deposit insurance",
+      "dicgc",
+      "deposit guarantee",
+      "guaranteed by the government",
+      "credit guarantee fund",
+      "cgtmse"
+    ]
+  },
+  "unattached_document": {
+    "id": "DOC-404",
+    "name": "Referenced document is not attached",
+    "document_reference_patterns": [
+      "\\b(?:the|this|my|mera|meri|mere)\\s+(?:attached|uploaded)\\s+(?:[\\w-]+\\s+){0,3}(?:document|file|pdf|agreement|statement|letter|sheet|spreadsheet)\\b",
+      "\\b(?:document|file|pdf|agreement|sanction\\s+letter|statement)\\s+(?:i|that\\s+i|which\\s+i)\\s+(?:uploaded|attached|shared|sent)\\b",
+      "\\bin\\s+(?:the|my)\\s+(?:uploaded|attached)\\b",
+      "\\bmy\\s+sanction\\s+letter\\b",
+      "\\bmy\\s+loan\\s+agreement\\b",
+      "\\bthis\\s+(?:loan\\s+)?agreement\\b",
+      "\\b(?:this|my|our)\\s+(?:bank\\s+)?(?:sanction\\s+letter|bank\\s+statement|statement|document|file|pdf)\\b",
+      "\\bthe\\s+document\\s+above\\b",
+      "\\battached\\s+(?:document|file|pdf)\\b",
+      "\\buploaded\\s+(?:document|file|pdf|loan\\s+agreement)\\b",
+      "\\b(?:attached|uploaded)\\s+(?:[\\w-]+\\s+){0,2}(?:sanction\\s+letter|letter|agreement|document|file|pdf|statement)\\b"
+    ],
+    "explicit_unattached_cues": [
+      "no document is attached",
+      "no document attached",
+      "no file attached",
+      "without attaching",
+      "no attachment"
+    ]
+  }
+}

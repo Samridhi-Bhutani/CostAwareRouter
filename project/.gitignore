@@ -1,0 +1,19 @@
+# secrets
+.env
+# dependencies / builds
+node_modules/
+dist/
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+# runtime state (rebuilt automatically)
+backend/storage/*
+!backend/storage/external_cache/
+local_documents/public_benchmarks/
+local_documents/uploads/*
+!local_documents/uploads/.gitkeep
+# evaluation outputs (keep the folder)
+results/*.json
+!results/.gitkeep
